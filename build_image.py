@@ -52,33 +52,39 @@ def font(path, size):
 
 
 def wrap_lines(draw, text, fnt, max_width, max_lines=None):
-    """Word-wrap `text` to `max_width`; cap at `max_lines` with an ellipsis."""
-    words = text.split()
-    lines = []
-    current = ""
-    for word in words:
+    """Greedy word wrap to `max_width`; overflow past the line cap is
+    cut back until the last line plus an ellipsis fits again."""
+
+    def fits(candidate):
+        return draw.textlength(candidate, font=fnt) <= max_width
+
+    lines, current = [], ""
+    for word in text.split():
         trial = (current + " " + word).strip()
-        if draw.textlength(trial, font=fnt) <= max_width:
+        if fits(trial):
             current = trial
-        else:
-            if current:
-                lines.append(current)
-            current = word
+            continue
+        if current:
+            lines.append(current)
+        current = word
     if current:
         lines.append(current)
     if max_lines is not None and len(lines) > max_lines:
         lines = lines[:max_lines]
         tail = lines[-1]
-        while tail and draw.textlength(tail + "…", font=fnt) > max_width:
+        while tail and not fits(tail + "…"):
             tail = tail[:-1]
         lines[-1] = tail.rstrip() + "…"
     return lines
 
 
 def shrink_to_fit(draw, text, path, start_size, max_width, floor=7):
-    """Largest font size at or below `start_size` that fits `max_width`."""
+    """Step down from `start_size` until `text` fits `max_width`;
+    never below `floor`. Returns the font at the size that fits."""
     size = start_size
-    while size > floor and draw.textlength(text, font=font(path, size)) > max_width:
+    while size > floor:
+        if draw.textlength(text, font=font(path, size)) <= max_width:
+            break
         size -= 1
     return font(path, size)
 
@@ -87,28 +93,30 @@ TAG_FILL = {"OFFICIAL": (30, 110, 76), "REPORTED": (37, 99, 172), "CLAIM": RED}
 
 
 def tag_size(draw, text):
+    """Pixel width of a reliability tag: text width plus padding."""
     return int(draw.textlength(text, font=font(SANS_B, 10))) + 12
 
 
 def draw_tag(draw, x, y, text):
-    """Small rounded reliability tag; returns the width it took."""
+    """Draw the rounded reliability tag at (x, y); return its width."""
     width = tag_size(draw, text)
-    draw.rounded_rectangle([x, y, x + width, y + 15], radius=4,
-                           fill=TAG_FILL[text])
+    draw.rounded_rectangle([x, y, x + width, y + 15], radius=4, fill=TAG_FILL[text])
     draw.text((x + 6, y + 2), text, font=font(SANS_B, 10), fill=(255, 255, 255))
     return width
 
 
 def draw_badge(draw, x, y, number, size=21):
+    """Navy square with the story number centred in white."""
     draw.rounded_rectangle([x, y, x + size, y + size], radius=5, fill=NAVY)
     label = str(number)
     fnt = font(SANS_B, 12)
-    tw = draw.textlength(label, font=fnt)
-    draw.text((x + (size - tw) / 2, y + 3), label, font=fnt, fill=(255, 255, 255))
+    label_width = draw.textlength(label, font=fnt)
+    draw.text((x + (size - label_width) / 2, y + 3), label, font=fnt, fill=(255, 255, 255))
 
 
 def cover_paste(canvas, path, box):
-    """Paste an illustration filling `box` (centre crop); flat fallback."""
+    """Fill `box` with the illustration at `path`, centre-cropped to
+    cover; when the file cannot be read, paint a flat stand-in scene."""
     x0, y0, x1, y1 = box
     bw, bh = x1 - x0, y1 - y0
     pic = None
@@ -120,17 +128,15 @@ def cover_paste(canvas, path, box):
     if pic is not None:
         sw, sh = pic.size
         scale = max(bw / sw, bh / sh)
-        pic = pic.resize((int(sw * scale + 0.5), int(sh * scale + 0.5)))
-        cx = (pic.size[0] - bw) // 2
-        cy = (pic.size[1] - bh) // 2
-        canvas.paste(pic.crop((cx, cy, cx + bw, cy + bh)), (x0, y0))
-    else:
-        d = ImageDraw.Draw(canvas)
-        d.rectangle(box, fill=(58, 84, 118))
-        d.polygon([(x0, y1), (x0 + bw * 0.35, y0 + bh * 0.35),
-                   (x0 + bw * 0.6, y1)], fill=(38, 62, 94))
-        d.ellipse([x0 + bw * 0.72, y0 + bh * 0.14,
-                   x0 + bw * 0.86, y0 + bh * 0.36], fill=(238, 214, 150))
+        resized = pic.resize((int(sw * scale + 0.5), int(sh * scale + 0.5)))
+        cx = (resized.size[0] - bw) // 2
+        cy = (resized.size[1] - bh) // 2
+        canvas.paste(resized.crop((cx, cy, cx + bw, cy + bh)), (x0, y0))
+        return
+    fallback = ImageDraw.Draw(canvas)
+    fallback.rectangle(box, fill=(58, 84, 118))
+    fallback.polygon([(x0, y1), (x0 + bw * 0.35, y0 + bh * 0.35), (x0 + bw * 0.6, y1)], fill=(38, 62, 94))
+    fallback.ellipse([x0 + bw * 0.72, y0 + bh * 0.14, x0 + bw * 0.86, y0 + bh * 0.36], fill=(238, 214, 150))
 
 
 # ------------------------------------------------------------------ stories
