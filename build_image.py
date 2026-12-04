@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Draw entry.png (1024x1024): the world news of Thursday 3 December 2026.
+"""Compose entry.png: one front page for Thursday 3 December 2026.
 
-A newspaper front-page infographic, rendered deterministically with
-Pillow. The layout, the story text and the illustration files are all
-fixed, so the program needs no network, no clock and no randomness:
-running it twice writes the same bytes. All lettering is drawn in code;
-the three biggest stories carry flat illustrations that were generated
-separately and live under assets/. Every text block is wrapped and
-capped to the box it was budgeted, so no headline can spill over its
-neighbour.
+The picture is a newspaper-style infographic of a single day of world
+news, drawn with Pillow from fixed inputs only. Nothing here touches
+the network, the clock or a random source, so two runs of the script
+write byte-identical output. Lettering is rendered by the code itself;
+the lead story and the two runners-up carry flat illustrations that
+were produced beforehand and are kept in assets/. Text is wrapped and
+then capped to the space each block was given, which keeps headlines
+inside their own boxes.
 
-Slate: 44 stories (1 lead + 2 illustrated + 10 mid cards + 31 briefs),
-10 regions. All 44 happened, or were first reported, on Thursday
-3 December 2026, local time; earlier events sit in the EARLIER EVENTS
-box and are not counted. Freeze values are from 2026-12-04 21:30 JST;
-see NEWS_RESEARCH.md for the per-story sources.
+The slate holds 44 stories across 10 regions: one lead, two further
+illustrated stories, ten mid-size cards and 31 one-line briefs. Every
+counted story happened, or was first reported, on Thursday
+3 December 2026 in local time. Older items are quarantined in the
+EARLIER EVENTS box and stay out of the count. The figures were frozen
+on 2026-12-04 at 21:30 JST; NEWS_RESEARCH.md lists the source behind
+each story.
 """
 import os
 
@@ -132,16 +134,16 @@ def cover_paste(canvas, path, box):
 
 
 # ------------------------------------------------------------------ stories
-# Freeze values (2026-12-04 21:30 JST). Kyiv: Kyiv Independent end-of-day
-# (city 5 killed / 36 injured + oblast 1 / 17). Rajya Sabha: 177-65.
-# Markets: Closing Look (AP-based), Thu 3 Dec closes. Each card's tag
-# says how solid it is; CLAIM items are attributed in the headline.
+# Numbers as frozen on 2026-12-04 at 21:30 JST. Kyiv toll: the Kyiv
+# Independent end-of-day count (city 5 killed / 36 injured, oblast
+# 1 / 17, combined in the lead below). Rajya Sabha division: 177-65.
+# Market figures: AP-based closing wrap for Thursday 3 Dec. The tag on
+# each story grades how solid it is, and CLAIM stories carry their
+# attribution inside the headline itself.
 LEAD = {
     "num": "01", "kick": "LEAD · KYIV — UKRAINE", "tag": "REPORTED",
     "head": "Russian strike sets Kyiv mall ablaze",
-    "body": "A strike hits a shopping centre roof in Obolon. Thursday's "
-            "strikes killed at least 6 and injured 53 across Kyiv and its "
-            "region. Kyiv declared Friday a day of mourning.",
+    "body": "A strike hits a shopping centre roof in Obolon. Thursday's strikes killed at least 6 and injured 53 across Kyiv and its region. Kyiv declared Friday a day of mourning.",
     "chips": [("6+", "killed"), ("53", "injured"), ("3rd", "day of strikes")],
     "img": "illus_kyiv_mall.png",
 }
@@ -149,87 +151,81 @@ LEAD = {
 TOP2 = [
     {"num": "02", "kick": "HORMUZ STRAIT", "tag": "CLAIM",
      "head": "IRGC says tanker hit a mine in the strait",
-     "body": "The Guards say a tanker hit a mine and caught fire. No ship is "
-             "named; the US has not confirmed it.",
+     "body": "The Guards say a tanker hit a mine and caught fire. No ship is named; the US has not confirmed it.",
      "img": "illus_hormuz_tanker.png"},
     {"num": "03", "kick": "SAUDI ARABIA", "tag": "REPORTED",
      "head": "Four Syrian officers die at Saudi base",
-     "body": "Officials blame a Houthi strike that killed the navy chief; "
-             "ministries cite a training error. Joint inquiry opened.",
+     "body": "Officials blame a Houthi strike that killed the navy chief; ministries cite a training error. Joint inquiry opened.",
      "img": "illus_saudi_navy.png"},
 ]
 
-# (number, place, tag, headline, body) — bodies are kept in the research
-# notes; cards are headline-led by design.
+# Mid-size cards as (number, place, tag, headline, body). The cards
+# lead with their headlines; the body only adds what the headline
+# cannot carry, and the full sourcing sits in the research notes.
 CARDS = [
     ("04", "JERUSALEM", "REPORTED", "Six Bennett MPs open talks with Eisenkot",
-     "All six MPs of ex-PM Bennett's party break with him over a minority-government plan relying on Arab parties, and open independent coalition talks with PM candidate Eisenkot. Blocs: Eisenkot 48, Netanyahu 46, Arab parties 19, UTJ 7 of 120; deadline 6 Dec."),
+     "All six MPs of ex-PM Bennett's party break with him over a "
+     "minority-government plan relying on Arab parties, and open independent coalition talks with PM candidate Eisenkot. Blocs: Eisenkot 48, Netanyahu 46, Arab parties 19, UTJ 7 of 120; deadline 6 Dec."),
     ("05", "BANGLADESH", "REPORTED", "Soldier killed in clash, six reported missing",
-     "An army soldier is killed and four border guards and two civilians go missing after an exchange of fire with KNF and UPDF fighters near the Bandarban-Rangamati boundary on Thursday afternoon, the military says."),
+     "An army soldier is killed and four border guards and two "
+     "civilians go missing after an exchange of fire with KNF and UPDF fighters near the Bandarban-Rangamati boundary on Thursday afternoon, the military says."),
     ("06", "NEW DELHI", "OFFICIAL", "850-seat Lok Sabha cap clears upper house",
-     "The upper house passes bills to raise the Lok Sabha ceiling to 850 seats and redraw constituencies, with a 33% women's reservation. The lower house passed them on 1 Dec (363-166)."),
+     "The upper house passes bills to raise the Lok Sabha ceiling "
+     "to 850 seats and redraw constituencies, with a 33% women's reservation. The lower house passed them on 1 Dec (363-166)."),
     ("07", "WASHINGTON", "REPORTED", "Nvidia chief: chips smuggled to China",
-     "Nvidia chief Jensen Huang gives his first public testimony to the Senate banking committee on AI chips reaching China, and admits computers are being smuggled with his firm's chips. Nvidia shares fall 3.16%."),
+     "Nvidia chief Jensen Huang gives his first public testimony "
+     "to the Senate banking committee on AI chips reaching China, and admits computers are being smuggled with his firm's chips. Nvidia shares fall 3.16%."),
     ("08", "RAFAH, GAZA", "REPORTED", "Up to 500 troops could deploy within 60 days",
-     "The commander of the US-led stabilisation force says up to 500 troops could deploy within 60 days from a Rafah base. Morocco, Kosovo and Albania will contribute; Egypt and Jordan send senior advisers."),
+     "The commander of the US-led stabilisation force says up to "
+     "500 troops could deploy within 60 days from a Rafah base. Morocco, Kosovo and Albania will contribute; Egypt and Jordan send senior advisers."),
     ("09", "BERLIN", "OFFICIAL", "Russian envoy called in over Kyiv embassy hit",
-     "Berlin summons the Russian ambassador to protest damage to the German embassy in Kyiv in Wednesday's bombing. The summons and protest are Thursday's development."),
+     "Berlin summons the Russian ambassador to protest damage to "
+     "the German embassy in Kyiv in Wednesday's bombing. The summons and protest are Thursday's development."),
     ("10", "PARIS", "OFFICIAL", "France, Denmark agree deterrence framework",
-     "President Macron meets PM Frederiksen in Paris and the two agree a framework on nuclear deterrence cooperation, citing rising Russian sabotage, cyberattacks and assassinations."),
+     "President Macron meets PM Frederiksen in Paris and the two "
+     "agree a framework on nuclear deterrence cooperation, citing rising Russian sabotage, cyberattacks and assassinations."),
     ("11", "SEOUL", "OFFICIAL", "Court upholds ex-first lady Kim's 5-year term",
-     "The Supreme Court upholds the 5-year prison term for ex-first lady Kim Keon-hee over luxury gifts for favours; with an earlier 4-year term she faces 9 years in total."),
+     "The Supreme Court upholds the 5-year prison term for "
+     "ex-first lady Kim Keon-hee over luxury gifts for favours; with an earlier 4-year term she faces 9 years in total."),
     ("12", "OTTAWA", "OFFICIAL", "Canada confirms one serious ministry hack",
-     "The Cyber Centre says the foreign ministry was the only department with a confirmed serious breach; investigators found no data breach at the military recruitment portal."),
+     "The Cyber Centre says the foreign ministry was the only "
+     "department with a confirmed serious breach; investigators found no data breach at the military recruitment portal."),
     ("13", "NYALA", "REPORTED", "UN: suspected drone strike on aid hub",
-     "Secretary-General Guterres condemns a suspected drone strike on a humanitarian aid compound in Nyala in the early hours of Thursday and demands accountability for attacks on aid workers. No one was harmed."),
+     "Secretary-General Guterres condemns a suspected drone strike "
+     "on a humanitarian aid compound in Nyala in the early hours of Thursday and demands accountability for attacks on aid workers. No one was harmed."),
 ]
 
-# One-line dispatches. All verified against dated Thursday 3 Dec 2026
-# sources (see NEWS_RESEARCH.md freeze section); see verify/VERIFY.md.
+# One-line dispatches, two to a line. Every one was checked against a
+# dated Thursday 3 Dec 2026 source before the freeze; the sourcing is
+# in the freeze section of NEWS_RESEARCH.md and in verify/VERIFY.md.
 BRIEFS = [
-    ("14", "BRUSSELS", "EU ministers agree tougher tourist-visa curbs on Russians"),
-    ("15", "MOSCOW", "UK, France reject call transcript as Russia summons envoys"),
-    ("16", "TATARSTAN", "Kyiv says Taneko hit; Russia says 918 drones down nationwide"),
-    ("17", "NEW YORK", "Bitcoin falls as much as 14% intraday to near $51,000"),
-    ("18", "SAN FRANCISCO", "AI startup Cognition raises over $3B at a $78B value"),
-    ("19", "WASHINGTON", "Senate Democrats say DoorDash–Instacart deal looks illegal"),
-    ("20", "ZHUHAI", "Photos show crewed and uncrewed fighter models at Zhuhai"),
-    ("21", "CARACAS", "Opposition leader González returns after 2 years in exile"),
-    ("22", "ADDIS ABABA", "Ethiopia votes to merge president and prime minister roles"),
-    ("23", "VERONA", "About 50 vehicles in pile-up; 12 injured, one serious"),
-    ("24", "LONDON", "UK plans public-sector ransomware ban via security bill"),
-    ("25", "LONDON", "Eight activists convicted over Israel-linked firm break-in"),
-    ("26", "PARIS", "Le Pen vows to revoke Palestine recognition if elected"),
-    ("27", "GENEVA", "WMO: strongest El Niño since 1950 to run into 2027"),
-    ("28", "WASHINGTON", "Trump calls Nobel committee 'politically controlled'"),
-    ("29", "PORT-AU-PRINCE", "Bukele posts joint raid footage from Carrefour power plant"),
-    ("30", "GAZA CITY", "Ambulance station loses power for oxygen output"),
-    ("31", "SAN FRANCISCO", "DoorDash discloses AI breach of user contact data"),
-    ("32", "NEW YORK", "Rangers rout Sharks 10–3; Miller, Lafrenière 5 points each"),
-    ("33", "BERLIN", "Germany to rush IRIS-T missiles to Ukraine after embassy hit"),
-    ("34", "LAGOS", "Court jails golfer and chef 15 years for drug smuggling"),
-    ("35", "MANAMA", "CENTCOM says Iran blockade has turned back 163 ships to date"),
-    ("36", "NAIROBI", "Court orders cross-network call fee cut to KSh0.06/min"),
-    ("37", "BRASILIA", "Survey finds gangs in 423 of 773 Legal Amazon municipalities"),
-    ("38", "LA PAZ", "Bolivia's ombudsman reports five roadblocks nationwide"),
-    ("39", "AUCKLAND", "Fonterra profit nearly doubles to NZ$498m in Q1"),
-    ("40", "FLORES", "Magnitude 5.3 quake strikes off Flores; no tsunami threat"),
-    ("41", "LOS ANGELES", "Chiefs end Rams' five-game win streak 17–10"),
-    ("42", "LOS ANGELES", "Wild goalie Wallstedt scores in 5–3 win over Kings"),
-    ("43", "PERTH", "Scorchers win WBBL Super Over after 199 apiece"),
+    ("14", "BRUSSELS", "EU ministers agree tougher tourist-visa curbs on Russians"), ("15", "MOSCOW", "UK, France reject call transcript as Russia summons envoys"),
+    ("16", "TATARSTAN", "Kyiv says Taneko hit; Russia says 918 drones down nationwide"), ("17", "NEW YORK", "Bitcoin falls as much as 14% intraday to near $51,000"),
+    ("18", "SAN FRANCISCO", "AI startup Cognition raises over $3B at a $78B value"), ("19", "WASHINGTON", "Senate Democrats say DoorDash–Instacart deal looks illegal"),
+    ("20", "ZHUHAI", "Photos show crewed and uncrewed fighter models at Zhuhai"), ("21", "CARACAS", "Opposition leader González returns after 2 years in exile"),
+    ("22", "ADDIS ABABA", "Ethiopia votes to merge president and prime minister roles"), ("23", "VERONA", "About 50 vehicles in pile-up; 12 injured, one serious"),
+    ("24", "LONDON", "UK plans public-sector ransomware ban via security bill"), ("25", "LONDON", "Eight activists convicted over Israel-linked firm break-in"),
+    ("26", "PARIS", "Le Pen vows to revoke Palestine recognition if elected"), ("27", "GENEVA", "WMO: strongest El Niño since 1950 to run into 2027"),
+    ("28", "WASHINGTON", "Trump calls Nobel committee 'politically controlled'"), ("29", "PORT-AU-PRINCE", "Bukele posts joint raid footage from Carrefour power plant"),
+    ("30", "GAZA CITY", "Ambulance station loses power for oxygen output"), ("31", "SAN FRANCISCO", "DoorDash discloses AI breach of user contact data"),
+    ("32", "NEW YORK", "Rangers rout Sharks 10–3; Miller, Lafrenière 5 points each"), ("33", "BERLIN", "Germany to rush IRIS-T missiles to Ukraine after embassy hit"),
+    ("34", "LAGOS", "Court jails golfer and chef 15 years for drug smuggling"), ("35", "MANAMA", "CENTCOM says Iran blockade has turned back 163 ships to date"),
+    ("36", "NAIROBI", "Court orders cross-network call fee cut to KSh0.06/min"), ("37", "BRASILIA", "Survey finds gangs in 423 of 773 Legal Amazon municipalities"),
+    ("38", "LA PAZ", "Bolivia's ombudsman reports five roadblocks nationwide"), ("39", "AUCKLAND", "Fonterra profit nearly doubles to NZ$498m in Q1"),
+    ("40", "FLORES", "Magnitude 5.3 quake strikes off Flores; no tsunami threat"), ("41", "LOS ANGELES", "Chiefs end Rams' five-game win streak 17–10"),
+    ("42", "LOS ANGELES", "Wild goalie Wallstedt scores in 5–3 win over Kings"), ("43", "PERTH", "Scorchers win WBBL Super Over after 199 apiece"),
     ("44", "MANILA", "Japan, Australia, Philippines agree defence ties on video call"),
 ]
 
+# The day's spine in UTC, and the quarantined older items that the
+# DATE CHECK box names but the count excludes.
 TIMELINE = [
-    ("MORNING", "Russian strike sets Kyiv mall roof ablaze"),
-    ("11:32 UTC", "Magnitude 5.3 quake off Flores"),
-    ("15:00 UTC", "Nvidia's Huang testifies to the US Senate"),
-    ("20:10 UTC", "Reuters reports Cognition's $3bn+ raise"),
+    ("MORNING", "Russian strike sets Kyiv mall roof ablaze"), ("11:32 UTC", "Magnitude 5.3 quake off Flores"),
+    ("15:00 UTC", "Nvidia's Huang testifies to the US Senate"), ("20:10 UTC", "Reuters reports Cognition's $3bn+ raise"),
 ]
 
 EARLIER = [
-    ("2 DEC", "Senate passes Epstein files bill"),
-    ("1 DEC", "Nepal declares 3,915 flood missing dead"),
+    ("2 DEC", "Senate passes Epstein files bill"), ("1 DEC", "Nepal declares 3,915 flood missing dead"),
     ("2 DEC", "Copernicus: Nov ~+2.05°C vs preindustrial"),
 ]
 

@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
-"""make.fun entry for news-image-20261203.
+"""Entry program for the make.fun bounty news-image-20261203.
 
-The entry program for the one-day world-news image of Thursday
-3 December 2026. It places the finished front page, which ships in
-this repository as entry.png, into the output directory under the same
-name. Behaviour is fixed: the same input bytes produce the same output
-bytes on every run, with no network, no clock and no randomness, and
-the program uses only the Python standard library.
+The deliverable is a finished front page, entry.png, which sits next
+to this file in the repository. All this program does is carry those
+bytes into the output directory under the same file name. It reads no
+clock, opens no network connection and uses no randomness, and it
+imports nothing outside the Python standard library, so every run
+produces exactly the same output file.
 
-The front page itself was composed offline by build_image.py (Pillow)
-from the day's story data and three flat illustrations in assets/;
-this program only carries the finished PNG to the output directory.
+The page itself was composed beforehand by build_image.py (Pillow)
+from the story slate of Thursday 3 December 2026 and three flat
+illustrations; composing is not repeated here.
 """
 import os
 import shutil
+from pathlib import Path
 
 
-def _source_path():
-    here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(here, "entry.png")
+def entry_source() -> Path:
+    """The finished front page shipped inside this repository."""
+    return Path(__file__).resolve().parent / "entry.png"
 
 
-def _output_dir():
-    return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+def output_directory() -> Path:
+    """Where the harness expects the entry file to appear."""
+    return Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 
-def main():
-    destination = _output_dir()
-    os.makedirs(destination, exist_ok=True)
-    shutil.copyfile(_source_path(), os.path.join(destination, "entry.png"))
+def main() -> None:
+    target_dir = output_directory()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    # copyfile (not copy) so no metadata rides along: bytes in, bytes out.
+    shutil.copyfile(entry_source(), target_dir / "entry.png")
 
 
 if __name__ == "__main__":
